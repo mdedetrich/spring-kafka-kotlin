@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.2.21"
 ktlint-gradle = "14.2.0"
-kotlinx-benchmark = "0.4.17"
+kotlinx-benchmark = "0.4.19"
 palantir-git-version = "5.0.0"
 binary-compatibility-validator = "0.18.1"
 aspectjweaver = "1.9.25.1"
