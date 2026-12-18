@@ -303,7 +303,7 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
   modules genuinely bundle the identical version (e.g. `aspectjweaver`, `kotlinx-coroutines`).
   `spring-aop-vXY` used to be shared as `spring-aop-v32plus` (6.2.19) across 3.2–4.2, which was wrong for
   every one of those except 3.3: each spring-kafka release pins its own Spring Framework version (its POM's
-  `spring-context`, e.g. 6.1.21 for 3.2.10, 7.0.8 for 4.0.6/4.1.0, 7.1.1 for 4.2.1). Tests still passed
+  `spring-context`, e.g. 6.1.21 for 3.2.10, 7.0.12 for 4.0.10/4.1.4, 7.1.1 for 4.2.1). Tests still passed
   only because Gradle's conflict resolution silently picked the higher spring-aop pulled in via
   spring-context, hiding the mismatch. It's now one alias per spring-kafka axis, even where two currently
   match (4.0/4.1) — when bumping a `spring-kafka-vXY` pin, bump `spring-aop-vXY` to that release's

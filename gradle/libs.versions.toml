@@ -16,12 +16,12 @@ vanniktech-maven-publish = "0.37.0"
 # targets exactly one of these.
 spring-kafka-v28 = "2.8.11"
 spring-kafka-v29 = "2.9.13"
-spring-kafka-v30 = "3.0.15"
-spring-kafka-v31 = "3.1.6"
+spring-kafka-v30 = "3.0.17"
+spring-kafka-v31 = "3.1.10"
 spring-kafka-v32 = "3.2.10"
 spring-kafka-v33 = "3.3.16"
-spring-kafka-v40 = "4.0.6"
-spring-kafka-v41 = "4.1.0"
+spring-kafka-v40 = "4.0.10"
+spring-kafka-v41 = "4.1.4"
 spring-kafka-v42 = "4.2.1"
 
 # spring-aop tracks the Spring Framework version bundled with each spring-kafka release above (its POM's
@@ -29,12 +29,12 @@ spring-kafka-v42 = "4.2.1"
 # pin can't silently leave another module's spring-aop behind the Framework release its spring-kafka expects.
 spring-aop-v28 = "5.3.24"
 spring-aop-v29 = "5.3.29"
-spring-aop-v30 = "6.0.18"
-spring-aop-v31 = "6.1.9"
+spring-aop-v30 = "6.0.20"
+spring-aop-v31 = "6.1.15"
 spring-aop-v32 = "6.1.21"
 spring-aop-v33 = "6.2.19"
-spring-aop-v40 = "7.0.8"
-spring-aop-v41 = "7.0.8"
+spring-aop-v40 = "7.0.12"
+spring-aop-v41 = "7.0.12"
 spring-aop-v42 = "7.1.1"
 
 # One alias per spring-boot version axis, tracking the spring-kafka-vXY axis above -- each
@@ -46,13 +46,13 @@ spring-boot-v30 = "3.0.13"
 spring-boot-v31 = "3.1.12"
 spring-boot-v32 = "3.2.12"
 spring-boot-v33 = "3.3.13"
-spring-boot-v40 = "4.0.8"
-spring-boot-v41 = "4.1.0"
+spring-boot-v40 = "4.0.11"
+spring-boot-v41 = "4.1.4"
 spring-boot-v42 = "4.2.1"
 
 # JUnit 6 requires JVM 17+; JVM 8 modules stay on the latest JUnit 5.x.
-junit-bom-jvm8 = "5.14.4"
-junit-bom-jvm17 = "6.1.2"
+junit-bom-jvm8 = "5.14.5"
+junit-bom-jvm17 = "6.1.3"
 
 [libraries]
 spring-kafka-v28 = { module = "org.springframework.kafka:spring-kafka", version.ref = "spring-kafka-v28" }
