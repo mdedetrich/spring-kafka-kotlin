@@ -2,8 +2,15 @@ version: 2
 
 # ignore rules below classify by dependency-name (group:artifact, resolved from each alias's `module =`
 # entry), not by alias, so a rule applies uniformly across every alias pinning that artifact:
-# - critical: a direct runtime/functional dependency (spring-kafka, spring-aop, aspectjweaver,
-#   kotlinx-coroutines-*, the org.jetbrains.kotlin.jvm compiler plugin) -- only patch updates are allowed
+# - NOT handled by Dependabot at all: spring-kafka, spring-aop and every spring-boot-* artifact. Each is
+#   pinned once per supported spring-kafka minor line (2.8 ... 4.2) in gradle/libs.versions.toml, and
+#   Dependabot models an artifact as having one version -- it reads the first (EOL, already-latest)
+#   occurrence and skips or mislabels the rest, so patch releases for most lines were silently never
+#   proposed. .github/workflows/spring-patch-updates.yml bumps them instead, one PR per week, keeping
+#   spring-aop paired with each spring-kafka release's own spring-context version. They're fully ignored
+#   here so Dependabot doesn't open conflicting (and wrong) PRs for the same catalog keys.
+# - critical: a direct runtime/functional dependency (aspectjweaver, kotlinx-coroutines-*, the
+#   org.jetbrains.kotlin.jvm compiler plugin) -- only patch updates are allowed
 #   (minor and major both ignored), since a minor/major bump on any of these can change behavior this
 #   project's coroutine wrappers depend on matching exactly.
 # - also patch-only, but NOT because they're critical themselves: org.jetbrains.kotlin.plugin.spring and
@@ -17,20 +24,22 @@ version: 2
 # - non-critical: a test-only or pure-tooling dependency (junit-bom, ktlint, kotlinx-benchmark/
 #   kotlinx-benchmark-runtime, palantir-git-version, vanniktech-maven-publish, assertj-core) -- minor
 #   updates are allowed too, only major is ignored.
-# - patch-only, spring-boot-*: every spring-boot-* dependency added for the -boot modules' auto-configuration
-#   support (spring-boot, spring-boot-autoconfigure, spring-boot-kafka, spring-boot-test,
-#   spring-boot-autoconfigure-processor) -- see CLAUDE.md's "Dependabot" section.
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
       interval: "weekly"
+    # Default is 5 per directory. With 5 untouched PRs open (#22-#26, Aug-Sep 2026) Dependabot silently
+    # stopped proposing anything new for this directory until they were merged in December.
+    open-pull-requests-limit: 20
     ignore:
-      # critical: direct runtime/functional dependencies, patch only
+      # Owned by .github/workflows/spring-patch-updates.yml, not Dependabot -- see comment at the top of
+      # this file. No update-types: ignore every update, not just minor/major.
       - dependency-name: "org.springframework.kafka:spring-kafka"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "org.springframework:spring-aop"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "org.springframework.boot:*"
+
+      # critical: direct runtime/functional dependencies, patch only
       - dependency-name: "org.aspectj:aspectjweaver"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8"
@@ -71,19 +80,6 @@ updates:
       - dependency-name: "org.assertj:assertj-core"
         update-types: ["version-update:semver-major"]
 
-      # patch-only: spring-boot-*, added for the -boot modules' auto-configuration support -- see
-      # CLAUDE.md's "Dependabot" section.
-      - dependency-name: "org.springframework.boot:spring-boot"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: "org.springframework.boot:spring-boot-autoconfigure"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: "org.springframework.boot:spring-boot-kafka"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: "org.springframework.boot:spring-boot-test"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: "org.springframework.boot:spring-boot-autoconfigure-processor"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-
   # build-logic is a separate included build (its own Gradle project), directory-scoped here for
   # Dependabot -- but it shares the root's gradle/libs.versions.toml catalog (wired in via its own
   # settings.gradle.kts), so its dependency versions live in that one shared file, not hardcoded here.
@@ -91,7 +87,16 @@ updates:
     directory: "/build-logic"
     schedule:
       interval: "weekly"
+    # Raised to match the root entry above (default is 5 per directory).
+    open-pull-requests-limit: 20
     ignore:
+      # Owned by .github/workflows/spring-patch-updates.yml -- ignored here too, not just in the root
+      # entry: this scan can see the shared catalog as well, the same lesson as the
+      # kotlin-gradle-plugin rule below (see CLAUDE.md's "Dependabot" section).
+      - dependency-name: "org.springframework.kafka:spring-kafka"
+      - dependency-name: "org.springframework:spring-aop"
+      - dependency-name: "org.springframework.boot:*"
+
       # non-critical: pure tooling, minor allowed
       - dependency-name: "com.vanniktech:gradle-maven-publish-plugin"
         update-types: ["version-update:semver-major"]

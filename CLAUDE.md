@@ -378,8 +378,24 @@ a genuinely distinct `package-ecosystem` from `gradle`, needs its own explicit e
 checks the wrapper version at all; no ignore rules, always safe to bump), a `gradle` entry at root (covers
 the version catalog), plus one `gradle` entry for `build-logic` (its own separate Gradle project,
 directory-scoped for Dependabot even though it now shares the root's version catalog file — see above).
+Both `gradle` entries set `open-pull-requests-limit: 20`. The default of 5 per directory was hit for real:
+PRs #22–#26 (opened Aug–Sep 2026) sat unmerged, and the root scan stopped proposing anything new from
+2026-09-07 until they were merged in December. Dependabot also **pauses itself entirely** if any of its
+PRs stays open and untouched for 90 days (GitHub's documented inactivity rule; merging/closing a
+Dependabot PR or editing this file un-pauses it), so don't let Dependabot PRs sit.
+
 Ignore rules on the two `gradle` entries classify every dependency as:
-- **critical** (spring-kafka, spring-aop, aspectjweaver, kotlinx-coroutines-*, the
+- **not Dependabot's job at all**: `org.springframework.kafka:spring-kafka`, `org.springframework:spring-aop`
+  and every `org.springframework.boot:*` artifact — fully ignored (no `update-types`) in *both* `gradle`
+  entries. Each is pinned once per supported spring-kafka minor line (`spring-kafka-v28` … `-v42`, etc.),
+  and Dependabot models an artifact as having a single version: it reads the first occurrence (the EOL
+  2.8/2.6 line, already on its latest patch) as "the" version, so with patch-only rules it never proposed
+  spring-kafka patches for any other line (3.0/3.1/4.0/4.1 were all found stale by hand in Dec 2026), and
+  when it did propose something it mislabeled it (`Bump spring-boot-v28 from 2.6.15 to 4.0.8`, which
+  actually changed `spring-boot-v40`). It also can't keep `spring-aop-vXY` paired with each spring-kafka
+  release's `spring-context` version. `.github/workflows/spring-patch-updates.yml` +
+  `.github/scripts/spring_patch_updates.py` own these instead — see the CI section below.
+- **critical** (aspectjweaver, kotlinx-coroutines-*, the
   `org.jetbrains.kotlin.jvm` compiler plugin) — patch updates only, minor and major both ignored, since
   these directly affect behavior the coroutine wrappers depend on matching exactly.
 - **patch-only, but not because they're critical themselves**: `org.jetbrains.kotlin.plugin.spring` and
@@ -395,16 +411,9 @@ Ignore rules on the two `gradle` entries classify every dependency as:
   vanniktech-maven-publish, binary-compatibility-validator, `assertj-core`) — minor updates allowed too,
   only major ignored. Test/benchmark/build/versioning/publishing/API-validation tooling, not something the
   coroutine wrappers' *shipped* runtime behavior depends on, and not tied to a shared version with anything
-  critical. `assertj-core` belongs here rather than the `spring-boot-*` patch-only bucket below — it's
-  purely test-only (resolves `AssertableApplicationContext`'s `AssertProvider` supertype at compile time, no
-  assertj assertion method is ever called) and isn't paired to any Spring Boot version, so a minor bump
-  carries none of that bucket's drift risk.
-- **patch-only**: every `spring-boot-*` dependency added for the `-boot` modules' Spring Boot
-  auto-configuration support — `spring-boot`, `spring-boot-autoconfigure`, `spring-boot-kafka`,
-  `spring-boot-test`, `spring-boot-autoconfigure-processor`. Kept patch-only rather than sorted into
-  non-critical, since these move in lockstep with the Spring Boot version each `-boot` module targets
-  (itself tracking a specific spring-kafka release) — a minor/major bump could silently drift that pairing
-  out of the version this repo has actually verified.
+  critical. `assertj-core` belongs here rather than with the `spring-boot-*` artifacts — it's purely
+  test-only (resolves `AssertableApplicationContext`'s `AssertProvider` supertype at compile time, no
+  assertj assertion method is ever called) and isn't paired to any Spring Boot version.
 - `build-logic`'s own `org.jetbrains.kotlin:kotlin-gradle-plugin` dependency (pinned only so the
   precompiled convention script can resolve the `kotlin { }` extension type, see above) is patch-only for
   the same reason as `plugin.spring`/`plugin.allopen` above — it shares `version.ref = "kotlin"` in the
@@ -423,7 +432,9 @@ Ignore rules on the two `gradle` entries classify every dependency as:
 
 If you add a new dependency, decide which bucket it belongs in and add the matching `ignore` rule —
 matching is by `dependency-name` (the resolved `group:artifact`), so one rule covers every catalog alias
-pinning that artifact.
+pinning that artifact. If the new dependency is pinned at a *different version per spring-kafka line*
+(a new `-vXY` alias family), Dependabot can't track it — extend `spring_patch_updates.py` instead and
+fully ignore the artifact in both `gradle` entries.
 
 ## CI (`.github/workflows/`)
 
@@ -444,6 +455,20 @@ pinning that artifact.
 - `dependency-review.yml`: `actions/dependency-review-action`, runs on every PR — fails if a dependency
   change introduces a known-vulnerable or license-incompatible package. Only works on `pull_request`
   events (it diffs base vs head dependency manifests), can't run on push/schedule.
+- `spring-patch-updates.yml`: weekly (Monday 06:00 UTC) + `workflow_dispatch`. Runs
+  `.github/scripts/spring_patch_updates.py` (stdlib-only Python, reads Maven Central metadata), which for
+  every `spring-kafka-vXY` catalog key bumps `spring-kafka-vXY` and `spring-boot-vXY` to their latest
+  stable patch on the same major.minor line, sets `spring-aop-vXY` to the `spring-context` version in that
+  spring-kafka release's own POM (the per-version pairing rule from the version-catalog section above),
+  and updates README's matrix column. Then runs `./gradlew build` (`continue-on-error` — a failing build
+  still opens the PR, with the outcome stated in its body, because upstream patches do sometimes change
+  behavior: spring-kafka 4.0.8/4.1.2 backported a `ReplyingKafkaTemplate` change that broke a test) and
+  opens/updates a single PR from `automation/spring-patch-updates` via `peter-evans/create-pull-request`.
+  - A PR opened with the default `GITHUB_TOKEN` does **not** trigger `ci.yml` (GitHub's anti-recursion
+    rule), which is why the workflow runs the build itself. Setting a `SPRING_PATCH_UPDATES_TOKEN` secret
+    (fine-grained PAT, contents + pull-requests write) makes the PR trigger CI like a normal one.
+  - Without that secret, the repository setting "Allow GitHub Actions to create and approve pull
+    requests" (Settings → Actions → General) must be enabled, or the PR step fails.
 
 ## Verifying changes
 
