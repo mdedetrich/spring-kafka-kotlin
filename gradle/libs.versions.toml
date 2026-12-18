@@ -51,7 +51,7 @@ spring-boot-v41 = "4.1.4"
 spring-boot-v42 = "4.2.1"
 
 # JUnit 6 requires JVM 17+; JVM 8 modules stay on the latest JUnit 5.x.
-junit-bom-jvm8 = "5.14.5"
+junit-bom-jvm8 = "6.1.3"
 junit-bom-jvm17 = "6.1.3"
 
 [libraries]
