@@ -1,0 +1,116 @@
+name: Spring patch updates
+
+# Dependabot can't keep the spring-kafka/spring-boot/spring-aop pins up to date: each of those
+# artifacts is pinned once per supported spring-kafka minor line in gradle/libs.versions.toml, and
+# Dependabot models an artifact as having a single version, so it silently skips (or mislabels)
+# every line but one. This workflow does it instead -- see .github/scripts/spring_patch_updates.py
+# for exactly what gets bumped, and CLAUDE.md's "Dependabot" section for the background.
+on:
+  schedule:
+    # Weekly, Monday morning -- same cadence as Dependabot's own weekly schedule.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+# Write permissions (push a branch, open a PR) -- so every third-party action below is pinned to an
+# immutable commit SHA rather than a mutable tag (a moved/compromised tag would otherwise run with these
+# permissions). The trailing comment records which release each SHA was taken from; bump both together.
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: spring-patch-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Bump Spring pins to latest patch releases
+        id: bump
+        run: |
+          python3 -I .github/scripts/spring_patch_updates.py --summary "$RUNNER_TEMP/summary.md"
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 17
+        if: steps.bump.outputs.changed == 'true'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        if: steps.bump.outputs.changed == 'true'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+
+      # Run the full build here, not just in the PR's own CI: a PR opened with the default
+      # GITHUB_TOKEN does not trigger other workflows (GitHub's guard against recursive runs), so
+      # without SPRING_PATCH_UPDATES_TOKEN set, ci.yml never runs on this PR. The build result is
+      # recorded in the PR body instead. A failure still opens the PR -- upstream patch releases do
+      # occasionally change behavior (spring-kafka 4.0.8/4.1.2 backported a ReplyingKafkaTemplate
+      # change that broke a test), and that needs a human to look at it, not a silent skip.
+      - name: Build
+        id: build
+        if: steps.bump.outputs.changed == 'true'
+        continue-on-error: true
+        run: ./gradlew build
+
+      # Always written (even with no changes) because the PR step below always runs -- see its comment.
+      - name: Write PR body
+        env:
+          CHANGED: ${{ steps.bump.outputs.changed }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$CHANGED" != "true" ]; then
+            cp "$RUNNER_TEMP/summary.md" "$RUNNER_TEMP/pr-body.md"
+            exit 0
+          fi
+          {
+            echo "Automated patch bumps for the per-version Spring pins in \`gradle/libs.versions.toml\`, which Dependabot can't track (see \`.github/scripts/spring_patch_updates.py\`)."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "\`spring-aop-vXY\` is set to the \`spring-context\` version in each new spring-kafka release's POM, not simply its latest patch."
+            echo
+            if [ "$BUILD_OUTCOME" = "success" ]; then
+              echo "\`./gradlew build\` **passed** in the [workflow run]($RUN_URL)."
+            else
+              echo "\`./gradlew build\` **failed** in the [workflow run]($RUN_URL). Check it before merging: upstream patches sometimes change behavior that tests rely on."
+            fi
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      # Deliberately unconditional: with no local changes, create-pull-request sees no diff against
+      # main and, if the automation PR is still open (e.g. its bumps already landed on main some other
+      # way), closes it and -- via delete-branch -- deletes its branch. Skipping this step when nothing
+      # changed would leave that obsolete PR open forever.
+      - name: Open, update or close pull request
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          # Optional fine-grained PAT (contents + pull-requests: write) so the PR triggers ci.yml like a
+          # normal PR. Falls back to GITHUB_TOKEN, which needs "Allow GitHub Actions to create and
+          # approve pull requests" enabled in the repository's Actions settings.
+          token: ${{ secrets.SPRING_PATCH_UPDATES_TOKEN || github.token }}
+          branch: automation/spring-patch-updates
+          delete-branch: true
+          commit-message: Bump Spring pins to latest patch releases
+          title: Bump Spring pins to latest patch releases
+          body-path: ${{ runner.temp }}/pr-body.md
+          add-paths: |
+            gradle/libs.versions.toml
+            README.md
