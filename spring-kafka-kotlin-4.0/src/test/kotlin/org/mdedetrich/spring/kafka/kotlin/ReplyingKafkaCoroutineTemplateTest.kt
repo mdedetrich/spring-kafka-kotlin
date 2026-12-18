@@ -376,14 +376,16 @@ class ReplyingKafkaCoroutineTemplateTest {
 
     @Test
     @Timeout(10)
-    suspend fun `sendAndReceiveDeferred surfaces a send failure on sendResult independently of reply`() {
+    suspend fun `sendAndReceiveDeferred surfaces a send failure on both sendResult and reply`() {
         // MockProducer with autoComplete = false: send() buffers the record without completing (or
         // throwing) synchronously, and errorNext(...) below fails it asynchronously via the producer
-        // callback -- the same mechanism a real broker rejection would use post-buffering, unlike a
-        // metadata-fetch timeout (which, verified separately, throws synchronously from sendAndReceive
-        // itself rather than failing sendResult later). This is the scenario sendAndReceiveDeferred
-        // exists for: observing the send failure on `sendResult` without it being entangled with `reply`,
-        // which is still free to keep waiting for a correlated reply that may yet legitimately arrive.
+        // callback -- the same mechanism a real broker rejection would use post-buffering.
+        //
+        // Behavior change in spring-kafka 4.0.8 (backported from 4.2; not in 4.0.0-4.0.7): ReplyingKafkaTemplate.sendAndReceive registers a whenComplete on the send future that, on
+        // failure, removes the pending correlation and completes the RequestReplyFuture exceptionally with the
+        // same cause ("No reply can arrive for a request that was not sent", per its own source). Before that
+        // the reply future was left pending until its reply timeout. This wrapper forwards both futures
+        // as-is, so `reply` now fails too -- with the same exception as `sendResult`, not a later timeout.
         val mockProducer = MockProducer(false, null, StringSerializer(), StringSerializer())
         val producerFactory =
             object : ProducerFactory<String, String> {
@@ -407,21 +409,26 @@ class ReplyingKafkaCoroutineTemplateTest {
             val result = coroutineTemplate.sendAndReceiveDeferred(ProducerRecord("requests", "key-1", "payload"))
             mockProducer.errorNext(RuntimeException("broker rejected the send"))
 
-            var thrown: Throwable? = null
+            var sendThrown: Throwable? = null
             try {
                 result.sendResult.await()
             } catch (e: Throwable) {
-                thrown = e
+                sendThrown = e
             }
-            assertNotNull(thrown)
+            assertNotNull(sendThrown)
 
-            // The send failure must not have reached across to reply -- it's a separate future, still
-            // free to keep waiting for a correlated reply that may yet legitimately arrive.
-            assertEquals(false, result.reply.isCompleted)
-
-            result.reply.cancel()
+            var replyThrown: Throwable? = null
+            try {
+                result.reply.await()
+            } catch (e: Throwable) {
+                replyThrown = e
+            }
+            assertNotNull(replyThrown)
+            assertEquals(rootCause(sendThrown).message, rootCause(replyThrown).message)
         } finally {
             replyingKafkaTemplate.stop()
         }
     }
 }
+
+private fun rootCause(t: Throwable): Throwable = generateSequence(t) { it.cause }.last()

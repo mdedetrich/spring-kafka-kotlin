@@ -38,7 +38,9 @@ import kotlin.time.toJavaDuration
  *   [java.util.concurrent.CompletableFuture]/[org.springframework.kafka.requestreply.RequestReplyFuture].
  * - [sendAndReceiveDeferred] overloads have been added, returning a [SendAndReceiveResult] that exposes the
  *   send result and reply as independent [kotlinx.coroutines.Deferred]s -- useful when you need to await
- *   the send outcome and the reply independently.
+ *   the send outcome and the reply independently. Since spring-kafka 4.0.8, a failed send also completes the
+ *   reply exceptionally with the same cause (no reply can arrive for a request that was never sent),
+ *   instead of leaving it pending until the reply timeout.
  * - Durations use [kotlin.time.Duration] instead of [java.time.Duration].
  * - [receive]/[waitForAssignment] are genuinely blocking calls; they run on [blockingIODispatcher] (default
  *   [Dispatchers.IO]), or the caller's own dispatcher if `null`.

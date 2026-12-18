@@ -25,7 +25,7 @@ tasks.withType<KotlinCompile>().configureEach {
 // spring-kafka-kotlin-* module (via sourceSets.main.kotlin.srcDir) -- each of those 3 modules supplies
 // its own spring-kafka version on its own compileKotlin classpath instead. They only matter for this
 // module's own standalone compileKotlin/test, which also compiles/runs against these same files --
-// spring-kafka 4.0.6 is the floor across the 3 modules that share this source, and deliberately the
+// spring-kafka 4.0.10 is the floor across the 3 modules that share this source, and deliberately the
 // version tested against here.
 dependencies {
     compileOnly(libs.spring.kafka.v40)

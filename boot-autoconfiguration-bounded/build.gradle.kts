@@ -25,7 +25,7 @@ tasks.withType<KotlinCompile>().configureEach {
 // spring-kafka-kotlin-X.Y-boot module (via sourceSets.main.kotlin.srcDir) -- each of those 3 modules
 // supplies its own spring-boot-autoconfigure/spring-kafka versions on its own compileKotlin classpath
 // instead. They only matter for this module's own standalone compileKotlin -- spring-boot-autoconfigure
-// 4.0.7 and spring-kafka 4.0.6, the floor versions across the 3 modules that share this source. The
+// 4.0.11 and spring-kafka 4.0.10, the floor versions across the 3 modules that share this source. The
 // compileOnly project dependency is purely so KafkaCoroutineTemplate resolves at compile time here too --
 // not a real runtime dependency, and not a cycle, same reasoning as hook-aspect-native's own equivalent
 // dependency.

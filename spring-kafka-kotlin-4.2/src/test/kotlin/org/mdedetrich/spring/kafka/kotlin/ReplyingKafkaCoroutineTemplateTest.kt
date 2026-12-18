@@ -381,12 +381,11 @@ class ReplyingKafkaCoroutineTemplateTest {
         // throwing) synchronously, and errorNext(...) below fails it asynchronously via the producer
         // callback -- the same mechanism a real broker rejection would use post-buffering.
         //
-        // Behavior change from spring-kafka 4.0/4.1 (see their own copy of this test): spring-kafka 4.2's
-        // ReplyingKafkaTemplate.sendAndReceive registers a whenComplete on the send future that, on failure,
-        // removes the pending correlation and completes the RequestReplyFuture exceptionally with the same
-        // cause ("No reply can arrive for a request that was not sent", per its own source). Before 4.2 the
-        // reply future was left pending until its reply timeout. This wrapper forwards both futures as-is,
-        // so `reply` now fails too -- with the same exception as `sendResult`, not a later timeout.
+        // Behavior change in spring-kafka 4.2 (also backported to 4.0.8 and 4.1.2): ReplyingKafkaTemplate.sendAndReceive registers a whenComplete on the send future that, on
+        // failure, removes the pending correlation and completes the RequestReplyFuture exceptionally with the
+        // same cause ("No reply can arrive for a request that was not sent", per its own source). Before that
+        // the reply future was left pending until its reply timeout. This wrapper forwards both futures
+        // as-is, so `reply` now fails too -- with the same exception as `sendResult`, not a later timeout.
         val mockProducer = MockProducer(false, null, StringSerializer(), StringSerializer())
         val producerFactory =
             object : ProducerFactory<String, String> {

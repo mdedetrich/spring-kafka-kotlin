@@ -41,7 +41,7 @@ import kotlin.reflect.jvm.kotlinFunction
  * to correctly propagate that back to the real caller. That proxy-level suspend-awareness is a *Spring
  * Framework* feature (not spring-kafka's), and it doesn't exist on the Spring Framework versions
  * spring-kafka 2.8/2.9/3.0 depend on (5.3.x, 6.0.x) -- confirmed directly against each version's
- * `spring-aop` sources, not assumed. Only spring-kafka 3.1's Spring Framework version (6.1.9) actually
+ * `spring-aop` sources, not assumed. Only spring-kafka 3.1's Spring Framework version (6.1.15) actually
  * has it.
  *
  * So this Aspect never relies on it, on any of the 4 versions this module supports: [hook] and

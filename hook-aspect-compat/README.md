@@ -51,7 +51,7 @@ into a `Continuation` since nothing else claims that parameter first), and that 
 (`org.springframework.aop.framework.CoroutinesUtils`) to correctly propagate that back to the real caller.
 That's a *Spring Framework* feature (not spring-kafka's), and checking each version's real `spring-aop`
 sources directly confirms it doesn't exist on the Spring Framework versions spring-kafka 2.8/2.9/3.0
-depend on (5.3.25, 5.3.29, 6.0.18) -- only spring-kafka 3.1's Spring Framework version (6.1.9) actually
+depend on (5.3.24, 5.3.29, 6.0.20) -- only spring-kafka 3.1's Spring Framework version (6.1.15) actually
 has it.
 
 So this module's Aspect never relies on it, uniformly across all 4 versions it supports: `hook` and
