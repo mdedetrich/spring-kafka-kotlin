@@ -281,6 +281,15 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
 
 ## Nullability and API correctness
 
+- Deliberate Java-nullability mismatches (e.g. `KafkaTemplate.setDefaultTopic` annotated non-null but
+  safely accepting `null`; `RequestReplyTypedMessageFuture.get()` on 2.8/2.9) are suppressed with
+  **both** names: `@Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")`.
+  Kotlin 2.5 renamed the diagnostic from the first to the second, and Kotlin silently ignores unknown
+  `@Suppress` names, so with only the old name the warnings quietly came back on 2.5. Both were verified
+  by removing the annotation (the warning reappears, under the old name on 2.2.21 and the new one on
+  2.5.0) — compile with `-Xrender-internal-diagnostic-names` to see a warning's real name before writing
+  a `@Suppress` for it, rather than guessing. Drop the old name only once the project is on a Kotlin
+  version that no longer reports it (2.2.21 still does; exactly which release renamed it wasn't checked).
 - Always verify a delegate's real nullability from its actual Java source/bytecode (or the
   `@NonNullApi`/`@NullMarked`/`@Nullable` package-info annotations), never assume from version number or
   trust an existing code comment without checking. A stale `@Suppress` comment claiming a package
@@ -294,7 +303,7 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
 
 ## Build system
 
-- **Gradle 9.6.0**, Kotlin **2.2.21**. The Gradle daemon needs JVM 17+ to run at all (Gradle 9 requirement)
+- **Gradle 9.9.4**, Kotlin **2.2.21**. The Gradle daemon needs JVM 17+ to run at all (Gradle 9 requirement)
   — this is independent of what bytecode version individual modules *target* (2.8/2.9 target JVM 8 via
   `jvmTarget`/`sourceCompatibility`, and this has been verified to compile and run correctly under a
   JDK 17 daemon; no need for multiple JDKs installed).
@@ -448,7 +457,7 @@ fully ignore the artifact.
 ## CI (`.github/workflows/`)
 
 - `ci.yml`: runs on every PR and on every push to `main` — `ktlintCheck` and `test` as separate steps
-  (a lint failure should read distinctly from a test failure), plus `dorny/test-reporter` for a per-test
+  (a lint failure should read distinctly from a test failure), plus `mikepenz/action-junit-report` for a per-test
   breakdown and `gradle/actions/setup-gradle`'s job summary/PR comment on failure. The `push: branches:
   ["main"]` trigger exists specifically so the README's CI badge (which points at `?branch=main`) has a
   real run to report on — PR-only runs report against the PR's head branch, never `main` itself.
