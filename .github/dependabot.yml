@@ -55,12 +55,11 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "org.jetbrains.kotlin.plugin.allopen"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      # Also shares version.ref = "kotlin" -- gradle/libs.versions.toml lives under this directory, so
-      # Dependabot's root-directory scan sees this catalog entry too (even though only build-logic's own
-      # build.gradle.kts actually uses it). Without this rule here as well, Dependabot treated it as
-      # ungated from the root scan and bumped the whole "kotlin" version key past patch to satisfy it,
-      # dragging org.jetbrains.kotlin.jvm/plugin.spring/plugin.allopen along -- must be ignored in BOTH
-      # this update entry and the /build-logic one below, not just one.
+      # Also shares version.ref = "kotlin" (only build-logic/build.gradle.kts uses it, so the precompiled
+      # convention script can resolve the `kotlin { }` extension type). This root scan checks every
+      # catalog entry whether or not a root build script uses it, so an ungated entry sharing the
+      # "kotlin" key gets the whole key bumped past patch, dragging kotlin.jvm/plugin.spring/
+      # plugin.allopen along (real incident: "Bump kotlin from 2.2.21 to 2.4.10").
       - dependency-name: "org.jetbrains.kotlin:kotlin-gradle-plugin"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
@@ -79,30 +78,17 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "org.assertj:assertj-core"
         update-types: ["version-update:semver-major"]
-
-  # build-logic is a separate included build (its own Gradle project), directory-scoped here for
-  # Dependabot -- but it shares the root's gradle/libs.versions.toml catalog (wired in via its own
-  # settings.gradle.kts), so its dependency versions live in that one shared file, not hardcoded here.
-  - package-ecosystem: "gradle"
-    directory: "/build-logic"
-    schedule:
-      interval: "weekly"
-    # Raised to match the root entry above (default is 5 per directory).
-    open-pull-requests-limit: 20
-    ignore:
-      # Owned by .github/workflows/spring-patch-updates.yml -- ignored here too, not just in the root
-      # entry: this scan can see the shared catalog as well, the same lesson as the
-      # kotlin-gradle-plugin rule below (see CLAUDE.md's "Dependabot" section).
-      - dependency-name: "org.springframework.kafka:spring-kafka"
-      - dependency-name: "org.springframework:spring-aop"
-      - dependency-name: "org.springframework.boot:*"
-
-      # non-critical: pure tooling, minor allowed
+      # Only used by build-logic, but lives in the shared catalog -- see the build-logic note below.
       - dependency-name: "com.vanniktech:gradle-maven-publish-plugin"
         update-types: ["version-update:semver-major"]
-      # patch-only: pinned here only so the precompiled convention script can resolve the `kotlin { }`
-      # extension type at compile time (see spring-kafka-kotlin.published-module.gradle.kts) -- reuses
-      # version.ref = "kotlin" in the shared catalog, so it moves in lockstep with the rest of the
-      # project's Kotlin version automatically rather than needing manual cross-directory syncing.
-      - dependency-name: "org.jetbrains.kotlin:kotlin-gradle-plugin"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # No separate entry for /build-logic, deliberately. build-logic is its own included build, but it
+  # declares no versions of its own: build-logic/settings.gradle.kts loads this same root catalog
+  # (from(files("../gradle/libs.versions.toml"))), so a /build-logic scan reads EVERY catalog entry, not
+  # just the two build-logic uses -- and applies only that entry's own ignore rules to them. With a
+  # smaller rule set there, it proposed exactly the bumps the rules above block: Kotlin 2.2.21 -> 2.5.0
+  # (#35), junit-bom-jvm8 5.x -> 6.x (#31, JUnit 6 needs JVM 17; breaks the 2.8/2.9 modules), ktlint
+  # 14 -> 15 (#37). This root entry already checks build-logic's two dependencies (vanniktech,
+  # kotlin-gradle-plugin) from the catalog, so a second entry adds nothing but a second, weaker rule
+  # set. Don't re-add one unless build-logic starts declaring versions outside the catalog -- and if
+  # it does, it must carry this entry's full ignore list.
