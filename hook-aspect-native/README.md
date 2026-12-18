@@ -1,7 +1,7 @@
 # hook-aspect-native
 
 Source for `KafkaListenerCoroutineHook`/`KafkaListenerCoroutineHookAspect`, shared only across the
-`spring-kafka-kotlin-*` modules on **spring-kafka 3.2 or later** (`3.2`, `3.3`, `4.0`, `4.1`) -- **not**
+`spring-kafka-kotlin-*` modules on **spring-kafka 3.2 or later** (`3.2`, `3.3`, `4.0`, `4.1`, `4.2`) -- **not**
 a dependency any of them declare via `project(":hook-aspect-native")`. Each applicable module's
 `build.gradle.kts` instead adds this module's `src/main/kotlin` directly as an extra `kotlin.srcDir` on
 its own `main` source set:
@@ -16,7 +16,7 @@ kotlin {
 }
 ```
 
-So files placed here get compiled independently into each of those 4 modules, against that module's own
+So files placed here get compiled independently into each of those 5 modules, against that module's own
 `spring-kafka` version and classpath -- no shared jar, no runtime dependency on this module at all.
 
 ## Why only 3.2+

@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-// Shared with spring-kafka-kotlin-2.9 through 4.1 (not 2.8: KafkaTemplate.micrometerTagsProvider doesn't
+// Shared with spring-kafka-kotlin-2.9 through 4.2 (not 2.8: KafkaTemplate.micrometerTagsProvider doesn't
 // exist there yet) -- see README.md. 2.9 is the strictest floor (JVM 8) across those 7 consumers -- code
 // added here must stay compatible with it, since it's compiled directly into every one of them via
 // sourceSets.main.kotlin.srcDir, not depended on as a jar.

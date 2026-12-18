@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-// Shared with spring-kafka-kotlin-4.0-boot and 4.1-boot -- differs from boot-dispatcher-test-unbounded
+// Shared with spring-kafka-kotlin-4.0-boot, 4.1-boot and 4.2-boot -- differs from boot-dispatcher-test-unbounded
 // only in MockProducer's constructor shape (spring-kafka 4.0+'s kafka-clients pairing requires the 4-arg
 // overload with an explicit null Partitioner). This module has no main source of its own -- only
 // src/test, srcDir-shared into each consumer's own test source set.
@@ -24,7 +24,7 @@ tasks.withType<KotlinCompile>().configureEach {
 
 // Needed for this module's own standalone test execution (not just compilation, since this source set
 // is entirely tests) -- spring-kafka-kotlin-4.0 and spring-boot-autoconfigure/spring-kafka 4.0's floor
-// versions, the lowest of the 2 modules that share this source. Ignored/unused when srcDir'd into a real
+// versions, the lowest of the 3 modules that share this source. Ignored/unused when srcDir'd into a real
 // spring-kafka-kotlin-X.Y-boot module, which supplies its own versions on its own test classpath instead.
 dependencies {
     testImplementation(project(":spring-kafka-kotlin-4.0"))

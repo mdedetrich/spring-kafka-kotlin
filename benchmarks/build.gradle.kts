@@ -31,7 +31,7 @@ dependencies {
     // spring-kafka-kotlin-3.3 declares these compileOnly (the consuming application is expected to
     // supply them) -- this module plays that role, same as spring-kafka-kotlin-3.3's own test source set.
     implementation(libs.spring.kafka.v33)
-    implementation(libs.spring.aop.v32plus)
+    implementation(libs.spring.aop.v33)
     implementation(libs.aspectjweaver)
 
     // spring-kafka-kotlin-3.3 depends on this as `implementation`, which isn't exposed on a project

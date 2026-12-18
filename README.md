@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mdedetrich/spring-kafka-kotlin/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mdedetrich/spring-kafka-kotlin/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/mdedetrich/spring-kafka-kotlin/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/mdedetrich/spring-kafka-kotlin/actions/workflows/codeql.yml?query=branch%3Amain)
-[![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.1?label=maven%20central)](https://central.sonatype.com/namespace/org.mdedetrich)
+[![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.2?label=maven%20central)](https://central.sonatype.com/namespace/org.mdedetrich)
 [![Kotlin](https://img.shields.io/badge/kotlin-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
@@ -187,6 +187,7 @@ autowired rather than constructed by hand.
 | `spring-kafka-kotlin-3.3` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-3.3)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-3.3) | `spring-kafka-kotlin-3.3-boot` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-3.3-boot)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-3.3-boot) | 3.3.16 | 17 |
 | `spring-kafka-kotlin-4.0` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.0)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-4.0) | `spring-kafka-kotlin-4.0-boot` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.0-boot)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-4.0-boot) | 4.0.6 | 17 |
 | `spring-kafka-kotlin-4.1` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.1)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-4.1) | `spring-kafka-kotlin-4.1-boot` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.1-boot)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-4.1-boot) | 4.1.0 | 17 |
+| `spring-kafka-kotlin-4.2` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.2)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-4.2) | `spring-kafka-kotlin-4.2-boot` [![Maven Central](https://img.shields.io/maven-central/v/org.mdedetrich/spring-kafka-kotlin-4.2-boot)](https://central.sonatype.com/artifact/org.mdedetrich/spring-kafka-kotlin-4.2-boot) | 4.2.1 | 17 |
 
 `spring-kafka` itself is declared `compileOnly` in each module (`provided`
 scope) — the consuming application supplies it at runtime via its own

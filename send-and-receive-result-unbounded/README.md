@@ -27,7 +27,7 @@ spring-kafka 4.0 marks `org.springframework.kafka.core`/`.support`/`.requestrepl
 reified extensions to be bound to `Any` from that version onward -- an unbounded `SendAndReceiveResult<K,
 V, R>` no longer type-checks against the now-non-null Java generics. `spring-kafka-kotlin-2.8` through
 `3.3` predate that annotation and keep the type parameters unbounded, so this module holds that variant;
-`spring-kafka-kotlin-4.0` and `4.1` use the `<K : Any, V : Any, R : Any>` variant in
+`spring-kafka-kotlin-4.0`, `4.1` and `4.2` use the `<K : Any, V : Any, R : Any>` variant in
 [send-and-receive-result-bounded](../send-and-receive-result-bounded/README.md) instead.
 
 2.8 is the strictest floor (JVM 8) across the 6 consumers of this module -- code added here must stay

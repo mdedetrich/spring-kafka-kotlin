@@ -37,9 +37,9 @@ dependencies {
     // For the @KafkaListener coroutine-dispatch Aspect (hook-aspect-native): provided by the consuming
     // application, same "provided" pattern as spring-kafka itself -- a real Spring Boot app normally
     // gets both via spring-boot-starter-aop.
-    compileOnly(libs.spring.aop.v32plus)
+    compileOnly(libs.spring.aop.v41)
     compileOnly(libs.aspectjweaver)
-    testImplementation(libs.spring.aop.v32plus)
+    testImplementation(libs.spring.aop.v41)
     testImplementation(libs.aspectjweaver)
 
     implementation(libs.kotlinx.coroutines.jdk8)

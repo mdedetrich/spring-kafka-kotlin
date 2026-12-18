@@ -4,8 +4,8 @@ Shared `KafkaCoroutineTemplateAutoConfiguration`/`ReplyingKafkaCoroutineTemplate
 `RoutingKafkaCoroutineTemplateAutoConfiguration`/`AggregatingReplyingKafkaCoroutineTemplateAutoConfiguration`
 (the `@Configuration(proxyBeanMethods = false)` classes that expose autowirable `KafkaCoroutineTemplate`/
 `ReplyingKafkaCoroutineTemplate`/`RoutingKafkaCoroutineTemplate`/`AggregatingReplyingKafkaCoroutineTemplate`
-beans), defined identically across `spring-kafka-kotlin-4.0-boot` and `4.1-boot` -- **not** a dependency
-either declares via
+beans), defined identically across `spring-kafka-kotlin-4.0-boot`, `4.1-boot` and `4.2-boot` -- **not** a
+dependency any of them declares via
 `project(":boot-autoconfiguration-bounded")`. Each consuming module's `build.gradle.kts` instead adds this
 module's `src/main/kotlin` directly as an extra `kotlin.srcDir` on its own `main` source set, same pattern
 as `hook-aspect-native`/`send-and-receive-result-bounded`/etc.:
@@ -30,7 +30,7 @@ See [boot-autoconfiguration-unbounded](../boot-autoconfiguration-unbounded/READM
 `KafkaCoroutineTemplateAutoConfiguration`/`ReplyingKafkaCoroutineTemplateAutoConfiguration`/
 `AggregatingReplyingKafkaCoroutineTemplateAutoConfiguration` `@Bean` methods here use
 `<K : Any, V : Any>`/`<K : Any, V : Any, R : Any>`, matching the bounds spring-kafka 4.0+'s JSpecify
-`@NullMarked` packages force on the base modules' own template classes. Both consumers already target JVM
+`@NullMarked` packages force on the base modules' own template classes. All consumers already target JVM
 17, so no lower floor to accommodate here. `RoutingKafkaCoroutineTemplateAutoConfiguration` is the exception
 -- `RoutingKafkaTemplate` is fixed to `KafkaTemplate<Object, Object>` (not generic), so that file is
 byte-identical to the copy in `boot-autoconfiguration-unbounded`, placed here unchanged rather than needing
