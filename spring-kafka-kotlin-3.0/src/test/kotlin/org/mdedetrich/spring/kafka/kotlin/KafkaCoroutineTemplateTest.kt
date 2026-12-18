@@ -145,7 +145,7 @@ class KafkaCoroutineTemplateTest {
         assertSame(first, second)
 
         val record = ProducerRecord("orders", "key-1", "payload")
-        assertEquals(mapOf("topic" to "orders"), first!!(record))
+        assertEquals(mapOf("topic" to "orders"), first(record))
 
         // Changing the provider directly on the delegate, bypassing this wrapper entirely, must still
         // invalidate the cache -- proves it tracks the delegate's live state, not just its own setter calls.
@@ -154,7 +154,7 @@ class KafkaCoroutineTemplateTest {
 
         assertNotNull(third)
         assertNotSame(first, third)
-        assertEquals(mapOf("changed" to "true"), third!!(record))
+        assertEquals(mapOf("changed" to "true"), third(record))
     }
 
     @Test

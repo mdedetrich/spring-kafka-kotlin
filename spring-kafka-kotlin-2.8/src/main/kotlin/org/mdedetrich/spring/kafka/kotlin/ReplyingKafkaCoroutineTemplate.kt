@@ -94,7 +94,7 @@ public class ReplyingKafkaCoroutineTemplate<K, V, R>(
         // @NonNullApi/@NonNullFields package -- dropped for plain java.util.concurrent.CompletableFuture,
         // a platform type with no Kotlin-visible nullability, from spring-kafka 3.0 onward). get()
         // either returns the completed reply or throws, it never legitimately returns null here.
-        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
         return future.get()
     }
 
@@ -110,7 +110,7 @@ public class ReplyingKafkaCoroutineTemplate<K, V, R>(
         // @NonNullApi/@NonNullFields package -- dropped for plain java.util.concurrent.CompletableFuture,
         // a platform type with no Kotlin-visible nullability, from spring-kafka 3.0 onward). get()
         // either returns the completed reply or throws, it never legitimately returns null here.
-        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
         return future.get()
     }
 
@@ -160,7 +160,7 @@ public class ReplyingKafkaCoroutineTemplate<K, V, R>(
                 // @NonNullApi/@NonNullFields package -- dropped for plain java.util.concurrent.CompletableFuture,
                 // a platform type with no Kotlin-visible nullability, from spring-kafka 3.0 onward). get()
                 // either returns the completed reply or throws, it never legitimately returns null here.
-                @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+                @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
                 reply.complete(future.get())
             }
         }
@@ -183,7 +183,7 @@ public class ReplyingKafkaCoroutineTemplate<K, V, R>(
                 // @NonNullApi/@NonNullFields package -- dropped for plain java.util.concurrent.CompletableFuture,
                 // a platform type with no Kotlin-visible nullability, from spring-kafka 3.0 onward). get()
                 // either returns the completed reply or throws, it never legitimately returns null here.
-                @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+                @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
                 reply.complete(future.get())
             }
         }
@@ -225,7 +225,7 @@ public class ReplyingKafkaCoroutineTemplate<K, V, R>(
             // its real implementation is an unconditional field write with no validation -- passing null
             // safely resets the default, matching the getter's own nullable return (the field starts
             // uninitialized/null until explicitly set).
-            @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+            @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
             delegate.defaultTopic = value
         }
 

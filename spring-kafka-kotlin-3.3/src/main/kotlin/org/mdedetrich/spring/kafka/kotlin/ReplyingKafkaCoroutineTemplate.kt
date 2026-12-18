@@ -198,7 +198,7 @@ public class ReplyingKafkaCoroutineTemplate<K, V, R>(
             // its real implementation is an unconditional field write with no validation -- passing null
             // safely resets the default, matching the getter's own nullable return (the field starts
             // uninitialized/null until explicitly set).
-            @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+            @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS", "TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
             delegate.defaultTopic = value
         }
 
