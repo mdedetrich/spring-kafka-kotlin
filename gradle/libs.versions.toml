@@ -4,7 +4,7 @@ ktlint-gradle = "14.2.0"
 kotlinx-benchmark = "0.5.0"
 palantir-git-version = "5.2.0"
 binary-compatibility-validator = "0.18.2"
-aspectjweaver = "1.9.25.1"
+aspectjweaver = "1.9.27"
 kotlinx-coroutines = "1.11.0"
 # assertj-core: only needed because AssertableApplicationContext (ApplicationContextRunner's own callback
 # type) extends assertj's AssertProvider -- required to resolve at compile time even though the
