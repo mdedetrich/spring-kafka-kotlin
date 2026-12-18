@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.2.21"
+kotlin = "2.5.0"
 ktlint-gradle = "14.2.0"
 kotlinx-benchmark = "0.4.19"
 palantir-git-version = "5.2.0"
