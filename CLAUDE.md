@@ -373,21 +373,33 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
 
 ## Dependabot (`.github/dependabot.yml`)
 
-Three `updates:` entries: a `gradle-wrapper` entry at root (`gradle/wrapper/gradle-wrapper.properties` —
-a genuinely distinct `package-ecosystem` from `gradle`, needs its own explicit entry or Dependabot never
-checks the wrapper version at all; no ignore rules, always safe to bump), a `gradle` entry at root (covers
-the version catalog), plus one `gradle` entry for `build-logic` (its own separate Gradle project,
-directory-scoped for Dependabot even though it now shares the root's version catalog file — see above).
-Both `gradle` entries set `open-pull-requests-limit: 20`. The default of 5 per directory was hit for real:
+A single `updates:` entry: `package-ecosystem: "gradle"`, `directory: "/"`. It covers the whole version
+catalog *and* the Gradle wrapper (`gradle/wrapper/gradle-wrapper.properties` — the root job checks it as
+`gradle-wrapper` and opens `Bump gradle-wrapper ...` PRs; no ignore rule, always safe to bump).
+
+**There is deliberately no `/build-logic` entry.** `build-logic` is its own included build, but it declares
+no versions of its own — `build-logic/settings.gradle.kts` loads the root catalog via
+`from(files("../gradle/libs.versions.toml"))` — and a Dependabot scan of `/build-logic` therefore reads
+*every* catalog entry (confirmed from its job log: it checked junit, ktlint, aspectjweaver, coroutines and
+all the Kotlin plugins, not just build-logic's own two dependencies), applying only *that* entry's ignore
+rules. A `/build-logic` entry with a smaller rule set than root's existed until Dec 2026 and opened
+exactly the bumps the root rules block: `Bump kotlin from 2.2.21 to 2.5.0` (#35 — it checked the ungated
+`plugin.spring` and unlocked everything sharing the `"kotlin"` key, `kotlin-gradle-plugin` included despite
+that entry's own rule), `junit-bom-jvm8` 5.x → 6.x (#31; JUnit 6 needs JVM 17, would break 2.8/2.9) and
+ktlint 14 → 15 (#37). The root scan already checks build-logic's dependencies (`vanniktech-maven-publish`,
+`kotlin-gradle-plugin`) from the catalog, so a second entry added nothing but a second, weaker rule set.
+Don't re-add one unless `build-logic` starts declaring versions outside the catalog — and if it does, it
+must carry the root entry's *full* ignore list, since it will still see every catalog entry.
+
+The entry sets `open-pull-requests-limit: 20`. The default of 5 per directory was hit for real:
 PRs #22–#26 (opened Aug–Sep 2026) sat unmerged, and the root scan stopped proposing anything new from
 2026-09-07 until they were merged in December. Dependabot also **pauses itself entirely** if any of its
 PRs stays open and untouched for 90 days (GitHub's documented inactivity rule; merging/closing a
 Dependabot PR or editing this file un-pauses it), so don't let Dependabot PRs sit.
 
-Ignore rules on the two `gradle` entries classify every dependency as:
+Ignore rules classify every dependency as:
 - **not Dependabot's job at all**: `org.springframework.kafka:spring-kafka`, `org.springframework:spring-aop`
-  and every `org.springframework.boot:*` artifact — fully ignored (no `update-types`) in *both* `gradle`
-  entries. Each is pinned once per supported spring-kafka minor line (`spring-kafka-v28` … `-v42`, etc.),
+  and every `org.springframework.boot:*` artifact — fully ignored (no `update-types`). Each is pinned once per supported spring-kafka minor line (`spring-kafka-v28` … `-v42`, etc.),
   and Dependabot models an artifact as having a single version: it reads the first occurrence (the EOL
   2.8/2.6 line, already on its latest patch) as "the" version, so with patch-only rules it never proposed
   spring-kafka patches for any other line (3.0/3.1/4.0/4.1 were all found stale by hand in Dec 2026), and
@@ -419,22 +431,19 @@ Ignore rules on the two `gradle` entries classify every dependency as:
   the same reason as `plugin.spring`/`plugin.allopen` above — it shares `version.ref = "kotlin"` in the
   same catalog, so it moves in lockstep with the rest of the project's Kotlin version automatically
   rather than needing manual cross-directory syncing.
-  - **Must be ignored in both Dependabot `updates:` entries, not just `/build-logic`'s own.**
-    `gradle/libs.versions.toml` physically lives under the root directory, so Dependabot's root
-    (`directory: "/"`) scan sees this catalog entry too, even though only `build-logic/build.gradle.kts`
-    actually references it. Ignoring it only in the `/build-logic` entry left the root scan free to bump
-    the shared `"kotlin"` version key past patch to satisfy this one ungated dependency, dragging
-    `org.jetbrains.kotlin.jvm`/`plugin.spring`/`plugin.allopen` along with it (surfaced as a
-    `Bump kotlin from 2.2.21 to 2.4.10` PR) — this was a real incident, not a hypothetical. Any future
-    catalog entry that shares a `version.ref` with a critical/patch-only dependency needs its own ignore
-    rule in *every* Dependabot directory scan that can see the catalog file, not just the one whose build
-    script happens to consume it.
+  - **Must have its own ignore rule even though no root build script uses it.** The root scan checks every
+    catalog entry, used or not. When this rule only existed in the (since removed) `/build-logic` entry,
+    the root scan treated `kotlin-gradle-plugin` as ungated and bumped the shared `"kotlin"` key past
+    patch, dragging `org.jetbrains.kotlin.jvm`/`plugin.spring`/`plugin.allopen` along (`Bump kotlin from
+    2.2.21 to 2.4.10`) — a real incident. The general rule, learned from both directions of this: *any*
+    entry sharing a `version.ref` with a critical/patch-only dependency needs its own rule, because
+    Dependabot unlocks everything sharing the key as soon as one ungated entry on it has an update.
 
 If you add a new dependency, decide which bucket it belongs in and add the matching `ignore` rule —
 matching is by `dependency-name` (the resolved `group:artifact`), so one rule covers every catalog alias
 pinning that artifact. If the new dependency is pinned at a *different version per spring-kafka line*
 (a new `-vXY` alias family), Dependabot can't track it — extend `spring_patch_updates.py` instead and
-fully ignore the artifact in both `gradle` entries.
+fully ignore the artifact.
 
 ## CI (`.github/workflows/`)
 
