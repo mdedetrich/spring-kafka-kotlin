@@ -6,7 +6,7 @@ Shared `KafkaCoroutineTemplateAutoConfigurationTest`/`ReplyingKafkaCoroutineTemp
 qualifier/`ObjectProvider` wiring end to end, via `ThreadRecordingKafkaTemplate`/
 `ThreadRecordingReplyingKafkaTemplate`/`ThreadRecordingRoutingKafkaTemplate`/
 `ThreadRecordingAggregatingReplyingKafkaTemplate` fixtures), defined identically across
-`spring-kafka-kotlin-4.0-boot` and `4.1-boot` -- **not** a dependency either declares via
+`spring-kafka-kotlin-4.0-boot`, `4.1-boot` and `4.2-boot` -- **not** a dependency any of them declares via
 `project(":boot-dispatcher-test-bounded")`. Each consuming module's `build.gradle.kts` instead adds this
 module's `src/test/kotlin` directly as an extra `kotlin.srcDir` on its own `test` source set:
 

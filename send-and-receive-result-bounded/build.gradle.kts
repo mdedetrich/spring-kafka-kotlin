@@ -6,10 +6,10 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-// Shared with spring-kafka-kotlin-4.0 and 4.1 (not pre-4.0: spring-kafka 4.0 marks
+// Shared with spring-kafka-kotlin-4.0, 4.1 and 4.2 (not pre-4.0: spring-kafka 4.0 marks
 // org.springframework.kafka.core/.support/.requestreply @NullMarked (JSpecify), forcing K/V/R to be
 // bound to Any here -- see send-and-receive-result-unbounded for the pre-4.0 variant) -- see README.md.
-// Both consumers already target JVM 17, so no lower floor to accommodate here.
+// All consumers already target JVM 17, so no lower floor to accommodate here.
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -22,10 +22,10 @@ tasks.withType<KotlinCompile>().configureEach {
 }
 
 // These dependencies are ignored/unused when this source is compiled as part of a real
-// spring-kafka-kotlin-* module (via sourceSets.main.kotlin.srcDir) -- each of those 2 modules supplies
+// spring-kafka-kotlin-* module (via sourceSets.main.kotlin.srcDir) -- each of those 3 modules supplies
 // its own spring-kafka version on its own compileKotlin classpath instead. They only matter for this
 // module's own standalone compileKotlin/test, which also compiles/runs against these same files --
-// spring-kafka 4.0.6 is the floor across the 2 modules that share this source, and deliberately the
+// spring-kafka 4.0.6 is the floor across the 3 modules that share this source, and deliberately the
 // version tested against here.
 dependencies {
     compileOnly(libs.spring.kafka.v40)

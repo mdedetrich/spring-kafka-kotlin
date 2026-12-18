@@ -22,15 +22,20 @@ spring-kafka-v32 = "3.2.10"
 spring-kafka-v33 = "3.3.16"
 spring-kafka-v40 = "4.0.6"
 spring-kafka-v41 = "4.1.0"
+spring-kafka-v42 = "4.2.1"
 
-# spring-aop tracks the Spring Framework version bundled with each spring-kafka release above. 3.2/3.3/4.0/
-# 4.1 (plus hook-aspect-native and the benchmarks module, which target that same axis) all happen to bundle
-# the same Spring Framework release, hence one shared alias for that axis instead of 4 identical ones.
-spring-aop-v28 = "5.3.25"
+# spring-aop tracks the Spring Framework version bundled with each spring-kafka release above (its POM's
+# spring-context version) -- one alias per spring-kafka-vXY axis, never shared, so bumping one spring-kafka
+# pin can't silently leave another module's spring-aop behind the Framework release its spring-kafka expects.
+spring-aop-v28 = "5.3.24"
 spring-aop-v29 = "5.3.29"
 spring-aop-v30 = "6.0.18"
 spring-aop-v31 = "6.1.9"
-spring-aop-v32plus = "6.2.19"
+spring-aop-v32 = "6.1.21"
+spring-aop-v33 = "6.2.19"
+spring-aop-v40 = "7.0.8"
+spring-aop-v41 = "7.0.8"
+spring-aop-v42 = "7.1.1"
 
 # One alias per spring-boot version axis, tracking the spring-kafka-vXY axis above -- each
 # spring-kafka-kotlin-X.Y-boot module targets exactly one of these, matching the spring-kafka-kotlin-X.Y
@@ -43,6 +48,7 @@ spring-boot-v32 = "3.2.12"
 spring-boot-v33 = "3.3.13"
 spring-boot-v40 = "4.0.7"
 spring-boot-v41 = "4.1.0"
+spring-boot-v42 = "4.2.1"
 
 # JUnit 6 requires JVM 17+; JVM 8 modules stay on the latest JUnit 5.x.
 junit-bom-jvm8 = "5.14.4"
@@ -57,12 +63,17 @@ spring-kafka-v32 = { module = "org.springframework.kafka:spring-kafka", version.
 spring-kafka-v33 = { module = "org.springframework.kafka:spring-kafka", version.ref = "spring-kafka-v33" }
 spring-kafka-v40 = { module = "org.springframework.kafka:spring-kafka", version.ref = "spring-kafka-v40" }
 spring-kafka-v41 = { module = "org.springframework.kafka:spring-kafka", version.ref = "spring-kafka-v41" }
+spring-kafka-v42 = { module = "org.springframework.kafka:spring-kafka", version.ref = "spring-kafka-v42" }
 
 spring-aop-v28 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v28" }
 spring-aop-v29 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v29" }
 spring-aop-v30 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v30" }
 spring-aop-v31 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v31" }
-spring-aop-v32plus = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v32plus" }
+spring-aop-v32 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v32" }
+spring-aop-v33 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v33" }
+spring-aop-v40 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v40" }
+spring-aop-v41 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v41" }
+spring-aop-v42 = { module = "org.springframework:spring-aop", version.ref = "spring-aop-v42" }
 
 # spring-boot: only needed by the -boot modules' own tests, for org.springframework.boot.context.
 # annotation.ImportCandidates -- the mechanism that verifies an auto-configuration is actually registered
@@ -76,6 +87,7 @@ spring-boot-v32 = { module = "org.springframework.boot:spring-boot", version.ref
 spring-boot-v33 = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-v33" }
 spring-boot-v40 = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-v40" }
 spring-boot-v41 = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-v41" }
+spring-boot-v42 = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-v42" }
 
 # spring-boot-autoconfigure: @ConditionalOnBean/@ConditionalOnMissingBean, the actual dependency each
 # -boot module's own AutoConfiguration class needs (transitively brings spring-context's @Configuration/
@@ -88,6 +100,7 @@ spring-boot-autoconfigure-v32 = { module = "org.springframework.boot:spring-boot
 spring-boot-autoconfigure-v33 = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-v33" }
 spring-boot-autoconfigure-v40 = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-v40" }
 spring-boot-autoconfigure-v41 = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-v41" }
+spring-boot-autoconfigure-v42 = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-v42" }
 
 # spring-boot-kafka: Spring Boot 4.0 split KafkaAutoConfiguration out of spring-boot-autoconfigure entirely
 # into this dedicated module (org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration, moved
@@ -95,6 +108,7 @@ spring-boot-autoconfigure-v41 = { module = "org.springframework.boot:spring-boot
 # broader modularization of spring-boot-autoconfigure into per-technology jars. Doesn't exist pre-4.0.
 spring-boot-kafka-v40 = { module = "org.springframework.boot:spring-boot-kafka", version.ref = "spring-boot-v40" }
 spring-boot-kafka-v41 = { module = "org.springframework.boot:spring-boot-kafka", version.ref = "spring-boot-v41" }
+spring-boot-kafka-v42 = { module = "org.springframework.boot:spring-boot-kafka", version.ref = "spring-boot-v42" }
 
 # spring-boot-test: ApplicationContextRunner + AutoConfigurations.of(...), Spring Boot's own recommended way
 # to test an auto-configuration class -- exercises the real AutoConfigurationImportSelector/
@@ -109,6 +123,7 @@ spring-boot-test-v32 = { module = "org.springframework.boot:spring-boot-test", v
 spring-boot-test-v33 = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-v33" }
 spring-boot-test-v40 = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-v40" }
 spring-boot-test-v41 = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-v41" }
+spring-boot-test-v42 = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-v42" }
 
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 
@@ -127,6 +142,7 @@ spring-boot-autoconfigure-processor-v32 = { module = "org.springframework.boot:s
 spring-boot-autoconfigure-processor-v33 = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot-v33" }
 spring-boot-autoconfigure-processor-v40 = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot-v40" }
 spring-boot-autoconfigure-processor-v41 = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot-v41" }
+spring-boot-autoconfigure-processor-v42 = { module = "org.springframework.boot:spring-boot-autoconfigure-processor", version.ref = "spring-boot-v42" }
 
 aspectjweaver = { module = "org.aspectj:aspectjweaver", version.ref = "aspectjweaver" }
 

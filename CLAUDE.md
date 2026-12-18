@@ -6,9 +6,9 @@ before making structural changes — several things here look unusual on first g
 ## What this project is
 
 Kotlin coroutine wrappers around spring-kafka's `CompletableFuture`/`ListenableFuture`-based Java APIs.
-One module per supported spring-kafka version: `spring-kafka-kotlin-2.8` through `spring-kafka-kotlin-4.1`.
+One module per supported spring-kafka version: `spring-kafka-kotlin-2.8` through `spring-kafka-kotlin-4.2`.
 Each of these also has a matching `spring-kafka-kotlin-X.Y-boot` module providing Spring Boot
-auto-configuration. These 16 modules are the only real, published library artifacts. Everything else in
+auto-configuration. These 18 modules are the only real, published library artifacts. Everything else in
 the repo exists to support them.
 
 See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the design rationale behind specific wrapper decisions
@@ -73,7 +73,7 @@ sibling project `spring-virtual-reactor` (`CoroutineTransactionTemplate`/
   themselves and their dispatcher-wiring tests don't live directly in any `-boot` module's own source — see
   `boot-autoconfiguration-unbounded`/`-bounded` and `boot-dispatcher-test-legacy`/`-unbounded`/`-bounded`
   above. Only `AutoConfigurationImportsTest` and the auto-discovery resource file stay per-module: their
-  natural sharing boundary (2.8 solo, 2.9 solo, 3.0–4.1 shared) doesn't line up with either the
+  natural sharing boundary (2.8 solo, 2.9 solo, 3.0–4.2 shared) doesn't line up with either the
   bounded/unbounded split or any other grouping used elsewhere in this repo, so extracting them would add
   a shared module whose membership doesn't match the naming pattern of the others, for a one-line resource
   file and a ~20-line test.
@@ -85,7 +85,7 @@ sibling project `spring-virtual-reactor` (`CoroutineTransactionTemplate`/
   there's nothing this test could assert on if it were shared into them instead. `KafkaCoroutineTemplateAutoConfiguration`'s
   own `AutoConfigureAfter` value differs by group: `org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration`
   for the unbounded group (2.8–3.3), `org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration`
-  for the bounded group (4.0/4.1) — matching the Boot 4 `KafkaAutoConfiguration` relocation noted above.
+  for the bounded group (4.0/4.1/4.2) — matching the Boot 4 `KafkaAutoConfiguration` relocation noted above.
 - `ReplyingKafkaCoroutineTemplateAutoConfiguration` mirrors `KafkaCoroutineTemplateAutoConfiguration` in
   every respect (same unbounded/bounded generic split — `<K, V, R>` vs `<K : Any, V : Any, R : Any>` — same
   `blockingIODispatcher` qualifier reuse, same `@ConditionalOnMissingBean` "customize-or-default" reasoning)
@@ -146,7 +146,7 @@ sibling project `spring-virtual-reactor` (`CoroutineTransactionTemplate`/
   per-technology jars. Confirmed by downloading and inspecting the real `spring-boot-autoconfigure-4.0.7`
   jar directly (no `kafka` package inside at all) and the real `spring-boot-kafka-4.0.7`/`-4.1.0` jars
   (`KafkaAutoConfiguration.class` present in both). `boot-autoconfiguration-bounded` and
-  `spring-kafka-kotlin-4.0-boot`/`4.1-boot` depend on the new `spring-boot-kafka-v40`/`v41` catalog alias
+  `spring-kafka-kotlin-4.0-boot`/`4.1-boot`/`4.2-boot` depend on the new `spring-boot-kafka-v40`/`v41`/`v42` catalog alias
   (`compileOnly`/`testImplementation`, same "provided" pattern) specifically for this import;
   `boot-autoconfiguration-unbounded` (2.8–3.3) keeps importing from `spring-boot-autoconfigure` as before,
   since the split only happened at 4.0.
@@ -184,7 +184,7 @@ sibling project `spring-virtual-reactor` (`CoroutineTransactionTemplate`/
   first confirming the file is actually missing from a real built jar (`unzip -l`).
 - Auto-discovery mechanism is **not uniform across versions** — verified against each Spring Boot version's
   actual source before assuming the modern mechanism applies:
-  - `2.9`–`4.1` (Spring Boot 2.7+): `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
+  - `2.9`–`4.2` (Spring Boot 2.7+): `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
     (one FQCN per line), verified in tests via `org.springframework.boot.context.annotation.ImportCandidates`
     (`spring-boot` core artifact, test-only — see its own catalog alias doc for why it's not a main-source
     dependency). `ImportCandidates.getCandidates()` was only added in Boot 3.0 — on `2.9` (Boot 2.7.18) the
@@ -196,7 +196,7 @@ sibling project `spring-virtual-reactor` (`CoroutineTransactionTemplate`/
     instead of `ImportCandidates` (which doesn't exist in Boot 2.6 at all).
 - Generic bounds on `KafkaCoroutineTemplateAutoConfiguration`'s `@Bean` method match the base module's own
   `KafkaCoroutineTemplate` signature: unbounded `<K, V>` for `2.8`–`3.3`, bounded `<K : Any, V : Any>` for
-  `4.0`/`4.1` (spring-kafka 4.0+'s JSpecify `@NullMarked` packages force the bound — see the bounded/unbounded
+  `4.0`/`4.1`/`4.2` (spring-kafka 4.0+'s JSpecify `@NullMarked` packages force the bound — see the bounded/unbounded
   `send-and-receive-result-*` split above for the same root cause).
 - `KafkaCoroutineTemplate`'s `blockingIODispatcher: CoroutineDispatcher?` constructor parameter is wired
   through as an `ObjectProvider<CoroutineDispatcher>` bean-method parameter, resolved via
@@ -300,8 +300,14 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
   JDK 17 daemon; no need for multiple JDKs installed).
 - **Version catalog** (`gradle/libs.versions.toml`): one alias per spring-kafka/spring-aop version axis
   (never shared across modules — each module pins its own), but a single shared alias where multiple
-  modules genuinely bundle the identical version (e.g. `aspectjweaver`, `kotlinx-coroutines`,
-  `spring-aop-v32plus` covering 3.2/3.3/4.0/4.1).
+  modules genuinely bundle the identical version (e.g. `aspectjweaver`, `kotlinx-coroutines`).
+  `spring-aop-vXY` used to be shared as `spring-aop-v32plus` (6.2.19) across 3.2–4.2, which was wrong for
+  every one of those except 3.3: each spring-kafka release pins its own Spring Framework version (its POM's
+  `spring-context`, e.g. 6.1.21 for 3.2.10, 7.0.8 for 4.0.6/4.1.0, 7.1.1 for 4.2.1). Tests still passed
+  only because Gradle's conflict resolution silently picked the higher spring-aop pulled in via
+  spring-context, hiding the mismatch. It's now one alias per spring-kafka axis, even where two currently
+  match (4.0/4.1) — when bumping a `spring-kafka-vXY` pin, bump `spring-aop-vXY` to that release's
+  `spring-context` version too.
 - **`build-logic/`** is a separate included build (`pluginManagement { includeBuild("build-logic") }` in
   root `settings.gradle.kts`) holding convention plugins as precompiled script plugins. Currently just
   `spring-kafka-kotlin.published-module.gradle.kts` (Sonatype Central Portal publishing, see below).
@@ -320,7 +326,7 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
     running against one module at a time. Fix: `id("spring-kafka-kotlin.published-module") apply false` in
     root's `plugins {}` block, same pattern already used for `kotlin.jvm`/`ktlint`. If you add a new
     convention plugin that multiple modules apply, pre-apply it at root the same way.
-- **Publishing is opt-in, not opt-out**: only the 8 `spring-kafka-kotlin-*` modules apply
+- **Publishing is opt-in, not opt-out**: only the 18 `spring-kafka-kotlin-*` modules apply
   `id("spring-kafka-kotlin.published-module")`. The shared-source modules and `benchmarks`/
   `benchmarks-compat` simply never apply it — no publication is ever registered for them, so there's
   nothing to disable. Do not add a `tasks.matching { it.name.startsWith("publish") }`-style guard to
@@ -348,12 +354,12 @@ specifically because they're pure Kotlin convenience logic, not forwarders).
   once at root (this plugin's own convention — it configures every subproject internally rather than
   needing per-module opt-in, unlike `com.vanniktech.maven.publish`). `apiValidation { ignoredProjects.addAll(...) }`
   excludes the same 7 non-published modules (shared-source modules + `benchmarks`/`benchmarks-compat`) —
-  only the 8 real `spring-kafka-kotlin-*` modules get an `api/<module-name>.api` dump and `apiCheck`
+  only the 18 real `spring-kafka-kotlin-*` modules get an `api/<module-name>.api` dump and `apiCheck`
   (wired into `check`/`build`). After changing any public API, run `./gradlew apiDump` to regenerate the
   dump files and commit them alongside the change — `apiCheck` will otherwise fail the build on any
   intentional public-API change, not just accidental ones.
 - **Explicit API mode**: `kotlin { explicitApi() }` (strict) in the `published-module` convention plugin —
-  every public declaration across the 8 modules has an explicit visibility modifier and return type,
+  every public declaration across the 18 modules has an explicit visibility modifier and return type,
   matching the real delegate's type per declaration (verified against the actual spring-kafka sources
   rather than inferred/guessed). A missing `internal`/`private` or an inferred return type wider than
   intended now fails the build instead of silently shipping.
@@ -452,7 +458,7 @@ find . -path "*/build/test-results/test/TEST-*.xml" -exec grep -H 'testsuite nam
   awk -F'"' '{s+=$2; f+=$4; e+=$6} END {print "total tests:", s, "failures:", f, "errors:", e}'
 ```
 
-At the time of writing this is 841 tests, 0 failures, 0 errors — that number will grow as more tests are
+At the time of writing this is 934 tests, 0 failures, 0 errors — that number will grow as more tests are
 added; the point is to confirm it doesn't *shrink* or gain failures after a change. A pure refactor
 (extracting shared source, renaming modules, changing build wiring) should never change the test count.
 

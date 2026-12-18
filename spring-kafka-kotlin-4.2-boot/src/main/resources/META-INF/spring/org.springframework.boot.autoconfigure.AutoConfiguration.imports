@@ -1,0 +1,4 @@
+org.mdedetrich.spring.kafka.kotlin.KafkaCoroutineTemplateAutoConfiguration
+org.mdedetrich.spring.kafka.kotlin.ReplyingKafkaCoroutineTemplateAutoConfiguration
+org.mdedetrich.spring.kafka.kotlin.RoutingKafkaCoroutineTemplateAutoConfiguration
+org.mdedetrich.spring.kafka.kotlin.AggregatingReplyingKafkaCoroutineTemplateAutoConfiguration

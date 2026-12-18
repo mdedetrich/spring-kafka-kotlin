@@ -23,6 +23,7 @@ include(
     "spring-kafka-kotlin-3.3",
     "spring-kafka-kotlin-4.0",
     "spring-kafka-kotlin-4.1",
+    "spring-kafka-kotlin-4.2",
     "spring-kafka-kotlin-2.8-boot",
     "spring-kafka-kotlin-2.9-boot",
     "spring-kafka-kotlin-3.0-boot",
@@ -31,6 +32,7 @@ include(
     "spring-kafka-kotlin-3.3-boot",
     "spring-kafka-kotlin-4.0-boot",
     "spring-kafka-kotlin-4.1-boot",
+    "spring-kafka-kotlin-4.2-boot",
     "benchmarks",
     "benchmarks-compat",
 )

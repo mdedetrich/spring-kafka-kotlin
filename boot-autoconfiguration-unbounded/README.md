@@ -45,7 +45,7 @@ Matches the identical split already established for `KafkaCoroutineTemplate` its
 [send-and-receive-result-unbounded](../send-and-receive-result-unbounded/README.md)): spring-kafka 4.0's
 JSpecify `@NullMarked` packages force `KafkaCoroutineTemplate<K : Any, V : Any>` from that version onward,
 so this auto-configuration's own `@Bean` method signature has to match. `spring-kafka-kotlin-2.8-boot`
-through `3.3-boot` (6 consumers) use this unbounded variant; `4.0-boot`/`4.1-boot` use the bounded variant
+through `3.3-boot` (6 consumers) use this unbounded variant; `4.0-boot`/`4.1-boot`/`4.2-boot` use the bounded variant
 in [boot-autoconfiguration-bounded](../boot-autoconfiguration-bounded/README.md) instead.
 
 2.8-boot is the strictest floor (JVM 8) across the 6 consumers of this module -- code added here must stay
